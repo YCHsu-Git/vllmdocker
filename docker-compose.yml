@@ -68,6 +68,7 @@ services:
     environment:
       <<: *vllm-env
       VLLM_PP_LAYER_PARTITION: ${PP_PARTITION:-42,22}
+      PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
     deploy:
       resources:
         reservations:

@@ -14,6 +14,15 @@
 
 ## 快速開始
 
+```bash
+cp .env.example .env              # 依需求編輯
+./vllm.sh check                   # 確認 GPU 編號與現有容器
+./vllm.sh up dual                 # 先停掉其他 profile，再啟動並跟隨 log
+./vllm.sh test 8000               # 測試 API
+./vllm.sh down                    # 全部停止
+```
+
+等同於下列 `docker compose` 指令：
 ```powershell
 Copy-Item .env.example .env       # 依需求編輯
 docker run --rm --gpus all ubuntu nvidia-smi -L   # 確認 GPU 編號

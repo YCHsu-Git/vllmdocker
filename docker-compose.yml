@@ -55,13 +55,16 @@ services:
       ${SMALL_EXTRA_ARGS:-}
 
   # Profile "pp" (experimental): one model split over both GPUs with pipeline parallel.
-  # VLLM_PP_LAYER_PARTITION = layers per stage (first stage = first GPU listed in PP_GPUS),
+  # VLLM_PP_LAYER_PARTITION = layers per stage (stage 0 = lower GPU index inside the container),
   # sized ~2:1 so the 16G card holds more layers than the 8G card.
+  # PP_CPU_OFFLOAD_GB = GiB of system RAM per GPU for weights that do not fit in VRAM.
   pp:
     <<: *vllm
     profiles: ["pp"]
     container_name: vllm-pp
     ports: ["${MAIN_PORT:-8000}:8000"]
+    ulimits:
+      memlock: -1
     environment:
       <<: *vllm-env
       VLLM_PP_LAYER_PARTITION: ${PP_PARTITION:-42,22}
@@ -79,6 +82,7 @@ services:
       --max-model-len ${PP_MAX_LEN:-4096}
       --gpu-memory-utilization ${PP_GPU_UTIL:-0.90}
       --max-num-seqs ${PP_MAX_SEQS:-4}
+      --cpu-offload-gb ${PP_CPU_OFFLOAD_GB:-0}
       --enforce-eager
       ${PP_EXTRA_ARGS:-}
 
